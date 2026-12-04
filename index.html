@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#07060D" />
+    <meta
+      name="description"
+      content="Shorten URLs with permanent 301 or expiring 302 redirects, custom aliases, live alias inspection, and cached PNG QR codes."
+    />
+    <script>
+      try {
+        var saved = localStorage.getItem('bolt-theme');
+        var theme = saved === 'light' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = theme;
+        var schemeMeta = document.querySelector('meta[name="color-scheme"]');
+        if (schemeMeta) schemeMeta.content = theme;
+        var colorMeta = document.querySelector('meta[name="theme-color"]');
+        if (colorMeta) colorMeta.content = theme === 'light' ? '#F7F2EA' : '#07060D';
+      } catch (e) {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500;600&family=Hanken+Grotesk:wght@400;500;600;700&family=Unbounded:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400;500;600&family=Hanken+Grotesk:wght@400;500;600;700&family=Unbounded:wght@500;600;700;800&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Bolt: URL Shortener &amp; QR Codes</title>
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main workspace</a>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

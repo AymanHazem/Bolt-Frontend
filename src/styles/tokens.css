@@ -1,0 +1,136 @@
+/*
+ * Bolt Synthwave Design Tokens (v2 - Atmospheric Hardware Deck)
+ * Dark Synthwave is default; Dawn Light activates under [data-theme="light"].
+ * Every foreground/background pairing maintains WCAG AA (>= 4.5:1 body, >= 3:1 UI).
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Core surfaces */
+  --bg-night: #07060d;
+  --bg-deck: #0f0d19;
+  --bg-deck-glass: rgba(15, 13, 25, 0.84);
+  --bg-elevated: #181529;
+  --bg-inset: #090811;
+  --bg-header: rgba(7, 6, 13, 0.78);
+  --bg-backdrop: rgba(4, 3, 9, 0.8);
+
+  /* Luminous wire borders */
+  --wire: #26213d;
+  --wire-strong: #3e3660;
+  --wire-highlight: rgba(255, 255, 255, 0.08);
+
+  /* Typography ink */
+  --ink: #f7f4ff;
+  --ink-secondary: #bbb4d1;
+  --ink-muted: #948cb0;
+
+  /* Synthwave triad: Solar Amber + Hyper Teal + Sunset Rose */
+  --solar: #ffb830;
+  --solar-hover: #ffc95c;
+  --solar-ink: #090811;
+  --solar-soft: rgba(255, 184, 48, 0.14);
+  --solar-border: rgba(255, 184, 48, 0.45);
+  --solar-glow: 0 0 28px rgba(255, 184, 48, 0.34), 0 8px 24px -6px rgba(255, 59, 127, 0.25);
+
+  --laser: #2ee6d6;
+  --laser-ink: #07060d;
+  --laser-soft: rgba(46, 230, 214, 0.13);
+  --laser-border: rgba(46, 230, 214, 0.42);
+
+  --rose: #ff558c;
+  --rose-solid: #d61f5e;
+  --rose-solid-hover: #eb2b6d;
+  --rose-ink: #ffffff;
+  --rose-soft: rgba(255, 85, 140, 0.14);
+  --rose-border: rgba(255, 85, 140, 0.45);
+
+  /* Signature sunset gradients */
+  --sunset-bar: linear-gradient(90deg, #ffb830 0%, #ff3b7f 52%, #2ee6d6 100%);
+  --cta-gradient: linear-gradient(135deg, #ffc446 0%, #ff9a2e 55%, #ff577f 100%);
+  --cta-gradient-hover: linear-gradient(135deg, #ffd066 0%, #ffaa42 55%, #ff6c90 100%);
+
+  /* Typography */
+  --font-display: 'Unbounded', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Hanken Grotesk', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'Azeret Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Spacing scale */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+
+  /* Radius scale */
+  --radius-sharp: 6px;
+  --radius-control: 8px;
+  --radius-deck: 12px;
+
+  /* Depth & elevation */
+  --shadow-deck: 0 22px 54px -22px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-modal: 0 28px 72px -12px rgba(0, 0, 0, 0.84), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-toast: 0 16px 40px -10px rgba(0, 0, 0, 0.75);
+
+  /* Focus ring */
+  --focus-ring: 0 0 0 2px var(--bg-night), 0 0 0 4px var(--solar);
+
+  /* Browser scrollbars */
+  --scrollbar-thumb: #3e3660;
+  --scrollbar-track: #090811;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --bg-night: #f7f2ea;
+  --bg-deck: #ffffff;
+  --bg-deck-glass: rgba(255, 255, 255, 0.88);
+  --bg-elevated: #f2ebe0;
+  --bg-inset: #f6f1e8;
+  --bg-header: rgba(247, 242, 234, 0.82);
+  --bg-backdrop: rgba(18, 15, 29, 0.54);
+
+  --wire: #dfd6c7;
+  --wire-strong: #c0b4a0;
+  --wire-highlight: rgba(255, 255, 255, 0.85);
+
+  --ink: #161322;
+  --ink-secondary: #48425c;
+  --ink-muted: #655e7a;
+
+  --solar: #a65900;
+  --solar-hover: #874700;
+  --solar-ink: #ffffff;
+  --solar-soft: rgba(166, 89, 0, 0.1);
+  --solar-border: rgba(166, 89, 0, 0.36);
+  --solar-glow: 0 10px 26px -6px rgba(214, 31, 94, 0.28), 0 4px 12px rgba(166, 89, 0, 0.22);
+
+  --laser: #0b726a;
+  --laser-ink: #ffffff;
+  --laser-soft: rgba(11, 114, 106, 0.1);
+  --laser-border: rgba(11, 114, 106, 0.34);
+
+  --rose: #bf1a54;
+  --rose-solid: #bf1a54;
+  --rose-solid-hover: #a01445;
+  --rose-ink: #ffffff;
+  --rose-soft: rgba(191, 26, 84, 0.09);
+  --rose-border: rgba(191, 26, 84, 0.36);
+
+  --sunset-bar: linear-gradient(90deg, #e08d16 0%, #d42663 52%, #118a80 100%);
+  --cta-gradient: linear-gradient(135deg, #c26500 0%, #c83254 100%);
+  --cta-gradient-hover: linear-gradient(135deg, #a85600 0%, #ad2645 100%);
+
+  --shadow-deck: 0 20px 44px -22px rgba(22, 19, 34, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --shadow-modal: 0 24px 60px -12px rgba(22, 19, 34, 0.28);
+  --shadow-toast: 0 14px 32px -8px rgba(22, 19, 34, 0.2);
+
+  --focus-ring: 0 0 0 2px var(--bg-deck), 0 0 0 4px var(--solar);
+
+  --scrollbar-thumb: #9e9381;
+  --scrollbar-track: #ece5d8;
+}
