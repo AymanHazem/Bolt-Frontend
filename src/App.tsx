@@ -5,12 +5,11 @@ import { HeroHeader } from './components/HeroHeader'
 import { InspectorSection } from './components/InspectorSection'
 import { QrModal } from './components/QrModal'
 import { RecentLinksSection } from './components/RecentLinksSection'
-import { ShortenDeck, type DraftPreview } from './components/ShortenDeck'
+import { ShortenDeck } from './components/ShortenDeck'
 import { SynthHorizon } from './components/SynthHorizon'
 import { ToastRegion } from './components/ui/Toast'
-import { API_BASE_URL, BoltApiError, deleteUrl, type ShortenResponse } from './lib/api'
+import { BoltApiError, deleteUrl, type ShortenResponse } from './lib/api'
 import { useGoogleAuth } from './lib/auth'
-import { extractHost } from './lib/format'
 import {
   clearRecentLinks,
   loadRecentLinks,
@@ -18,23 +17,19 @@ import {
   saveRecentLink,
   type StoredLink,
 } from './lib/storage'
-import { useTheme } from './lib/theme'
+import type { AliasCheckState } from './lib/useAliasAvailability'
 import { useToasts } from './lib/useToasts'
 
 export default function App() {
-  const { theme, toggleTheme } = useTheme()
   const urlInputRef = useRef<HTMLInputElement>(null)
 
-  const [motionPaused, setMotionPaused] = useState(false)
   const [localLinks, setLocalLinks] = useState<StoredLink[]>(loadRecentLinks)
   const [ownedTotal, setOwnedTotal] = useState(0)
   const [ownedRefreshTick, setOwnedRefreshTick] = useState(0)
+  const [availabilityTick, setAvailabilityTick] = useState(0)
   const [latestResult, setLatestResult] = useState<ShortenResponse | null>(null)
-  const [draftPreview, setDraftPreview] = useState<DraftPreview>({
-    alias: '',
-    ttlLabel: '301 Permanent',
-    permanent: true,
-  })
+  const [previewAlias, setPreviewAlias] = useState('')
+  const [aliasCheckState, setAliasCheckState] = useState<AliasCheckState>('empty')
   const [qrTarget, setQrTarget] = useState<ShortenResponse | null>(null)
   const [deleteAlias, setDeleteAlias] = useState<string | null>(null)
   const [deleting, setDeleting] = useState(false)
@@ -69,7 +64,7 @@ export default function App() {
     setOwnedTotal(0)
     setDeleteAlias(null)
     setDeleteError(null)
-    pushToast('Signed out. Links created now will be anonymous.', 'info')
+    pushToast('Signed out.', 'info')
   }, [signOut, pushToast])
 
   const handleAuthInvalid = useCallback(
@@ -84,6 +79,7 @@ export default function App() {
   const handleCreated = (result: ShortenResponse, owned: boolean) => {
     setLatestResult(result)
     setLocalLinks(saveRecentLink(result))
+    setAvailabilityTick((t) => t + 1)
     if (owned) {
       setOwnedRefreshTick((t) => t + 1)
     }
@@ -116,16 +112,18 @@ export default function App() {
       if (qrTarget?.alias === alias) setQrTarget(null)
       setDeleteAlias(null)
       setOwnedRefreshTick((t) => t + 1)
+      setAvailabilityTick((t) => t + 1)
       pushToast(`Deactivated /${alias}`, 'info')
     } catch (err) {
       if (err instanceof BoltApiError && err.status === 401) {
         signOut()
+        setOwnedTotal(0)
         setDeleteAlias(null)
         pushToast('Authentication expired (401). Sign in with Google and try again.', 'error')
       } else if (err instanceof BoltApiError && err.status === 404) {
         setOwnedRefreshTick((t) => t + 1)
         setDeleteError(
-          `Could not deactivate /${alias}. Either your account does not own it (anonymous and other users' links cannot be deleted) or it has already expired.`,
+          `Could not deactivate /${alias}. Either your account does not own it (guest and other users' links cannot be deleted) or it has already expired.`,
         )
       } else if (err instanceof BoltApiError) {
         setDeleteError(err.message)
@@ -146,13 +144,9 @@ export default function App() {
 
   return (
     <div id="top" className="relative flex min-h-screen flex-col">
-      <SynthHorizon theme={theme} paused={motionPaused} />
+      <SynthHorizon />
 
       <Header
-        theme={theme}
-        onToggleTheme={toggleTheme}
-        motionPaused={motionPaused}
-        onToggleMotion={() => setMotionPaused((prev) => !prev)}
         session={session}
         onSignedIn={handleSignedIn}
         onSignOut={handleSignOut}
@@ -165,9 +159,8 @@ export default function App() {
         className="relative z-10 mx-auto w-full max-w-[1140px] flex-1 space-y-10 px-4 pt-10 pb-20 sm:space-y-12 sm:px-6 sm:pt-14"
       >
         <HeroHeader
-          previewAlias={draftPreview.alias}
-          previewTtlLabel={draftPreview.ttlLabel}
-          previewPermanent={draftPreview.permanent}
+          previewAlias={previewAlias}
+          aliasCheckState={aliasCheckState}
           session={session}
           vaultCount={vaultCount}
         />
@@ -177,8 +170,10 @@ export default function App() {
           latestResult={latestResult}
           session={session}
           getValidToken={getValidToken}
+          availabilityRefreshTick={availabilityTick}
           onAuthInvalid={handleAuthInvalid}
-          onDraftChange={setDraftPreview}
+          onAliasPreviewChange={setPreviewAlias}
+          onAvailabilityChange={setAliasCheckState}
           onCreated={handleCreated}
           onOpenQr={setQrTarget}
           onNotify={pushToast}
@@ -231,17 +226,13 @@ export default function App() {
           backgroundColor: 'var(--bg-night)',
         }}
       >
-        <div className="mx-auto flex max-w-[1140px] flex-col items-start justify-between gap-3 px-4 py-5 font-mono text-xs sm:flex-row sm:items-center sm:px-6">
-          <div className="flex flex-wrap items-center gap-2.5" style={{ color: 'var(--ink-muted)' }}>
-            <span
-              className="font-extrabold tracking-tight uppercase"
-              style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
-            >
-              BOLT
-            </span>
-            <span aria-hidden="true">/</span>
-            <span>API: {extractHost(API_BASE_URL)}</span>
-          </div>
+        <div className="mx-auto flex max-w-[1140px] items-center justify-between gap-3 px-4 py-5 font-mono text-xs sm:px-6">
+          <span
+            className="font-extrabold tracking-tight uppercase"
+            style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
+          >
+            BOLT
+          </span>
           <a
             href="#top"
             className="transition-colors hover:text-[var(--solar)]"

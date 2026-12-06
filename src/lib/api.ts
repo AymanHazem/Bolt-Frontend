@@ -14,6 +14,14 @@ export interface ShortenResponse {
   permanent: boolean
 }
 
+export type AliasAvailabilityReason = 'AVAILABLE' | 'TAKEN' | 'INVALID_FORMAT'
+
+export interface AliasAvailabilityResponse {
+  alias: string
+  available: boolean
+  reason: AliasAvailabilityReason
+}
+
 export interface PageMetadata {
   size: number
   number: number
@@ -43,23 +51,6 @@ export class BoltApiError extends Error {
     this.code = code
   }
 }
-
-/** Matches com.bolt.util.CacheConstants.RESERVED_ALIASES */
-export const RESERVED_ALIASES = new Set([
-  'urls',
-  'error',
-  'api',
-  'admin',
-  'health',
-  'login',
-  'register',
-  'docs',
-  'static',
-  'assets',
-  'favicon',
-  'qr',
-  'info',
-])
 
 export const ALIAS_REGEX = /^[a-zA-Z0-9_-]{3,30}$/
 
@@ -119,6 +110,24 @@ export async function shortenUrl(
   }
 
   return (await response.json()) as ShortenResponse
+}
+
+export async function checkAliasAvailability(
+  alias: string,
+  signal?: AbortSignal,
+): Promise<AliasAvailabilityResponse> {
+  const cleaned = encodeURIComponent(alias.trim())
+  const response = await fetch(`${API_BASE_URL}/urls/availability?alias=${cleaned}`, {
+    headers: { Accept: 'application/json' },
+    cache: 'no-store',
+    signal,
+  })
+
+  if (!response.ok) {
+    throw await parseErrorResponse(response)
+  }
+
+  return (await response.json()) as AliasAvailabilityResponse
 }
 
 export async function getMyUrls(

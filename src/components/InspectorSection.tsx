@@ -214,7 +214,7 @@ export function InspectorSection({
               <div>
                 <dt style={{ color: 'var(--ink-muted)' }}>Expires</dt>
                 <dd className="mt-0.5" style={{ color: 'var(--ink)' }}>
-                  {inspected.permanent ? 'Never (301)' : formatShortDate(inspected.expiresAt)}
+                  {inspected.permanent ? 'Never' : formatShortDate(inspected.expiresAt)}
                 </dd>
               </div>
               <div className="col-span-2">

@@ -111,40 +111,6 @@ export function AlertIcon({ size = 16, ...props }: IconProps) {
   )
 }
 
-export function SunIcon({ size = 16, ...props }: IconProps) {
-  return (
-    <svg {...baseProps(size)} {...props}>
-      <circle cx="10" cy="10" r="3.5" />
-      <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" />
-    </svg>
-  )
-}
-
-export function MoonIcon({ size = 16, ...props }: IconProps) {
-  return (
-    <svg {...baseProps(size)} {...props}>
-      <path d="M15.8 12.2A6.5 6.5 0 0 1 7.8 4.2a6.5 6.5 0 1 0 8 8z" />
-    </svg>
-  )
-}
-
-export function PauseIcon({ size = 15, ...props }: IconProps) {
-  return (
-    <svg {...baseProps(size)} {...props}>
-      <rect x="5" y="4" width="3.2" height="12" fill="currentColor" stroke="none" />
-      <rect x="11.8" y="4" width="3.2" height="12" fill="currentColor" stroke="none" />
-    </svg>
-  )
-}
-
-export function PlayIcon({ size = 15, ...props }: IconProps) {
-  return (
-    <svg {...baseProps(size)} {...props}>
-      <path d="M6 4.2l9.5 5.8L6 15.8V4.2z" fill="currentColor" stroke="none" />
-    </svg>
-  )
-}
-
 export function LinkIcon({ size = 16, ...props }: IconProps) {
   return (
     <svg {...baseProps(size)} {...props}>
@@ -213,9 +179,9 @@ export function SegmentedSun({ size = 28, idPrefix = 'nav' }: { size?: number; i
     >
       <defs>
         <linearGradient id={gradId} x1="40" y1="6" x2="40" y2="74" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#FFE07D" />
-          <stop offset="52%" stopColor="#FFB830" />
-          <stop offset="100%" stopColor="#FF3B7F" />
+          <stop offset="0%" stopColor="#FFF2A6" />
+          <stop offset="55%" stopColor="#FFD03B" />
+          <stop offset="100%" stopColor="#FF881F" />
         </linearGradient>
         <mask id={maskId}>
           <rect width="80" height="80" fill="white" />

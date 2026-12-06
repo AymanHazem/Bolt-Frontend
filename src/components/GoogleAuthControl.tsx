@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { GOOGLE_CLIENT_ID, loadGisScript, type AuthSession } from '../lib/auth'
-import type { ThemeMode } from '../lib/theme'
 import { Badge } from './ui/Badge'
 import { LogOutIcon } from './ui/Icons'
 
 interface GoogleAuthControlProps {
-  theme: ThemeMode
   session: AuthSession | null
   onSignedIn: (idToken: string) => void
   onSignOut: () => void
@@ -47,7 +45,6 @@ function getDisplayHandle(session: AuthSession): string {
 }
 
 export function GoogleAuthControl({
-  theme,
   session,
   onSignedIn,
   onSignOut,
@@ -92,7 +89,7 @@ export function GoogleAuthControl({
         host.innerHTML = ''
         gis.renderButton(host, {
           type: 'standard',
-          theme: theme === 'dark' ? 'filled_black' : 'outline',
+          theme: 'filled_black',
           size: 'large',
           text: 'signin',
           shape: 'rectangular',
@@ -111,7 +108,7 @@ export function GoogleAuthControl({
         hostEl.innerHTML = ''
       }
     }
-  }, [session, theme, retryCount])
+  }, [session, retryCount])
 
   if (session) {
     const fullIdentity = session.email ?? session.name ?? 'Signed in'
@@ -207,13 +204,11 @@ export function GoogleAuthControl({
         color: 'var(--ink)',
       }}
     >
-      {/* Synthwave visual button face */}
       <span className="pointer-events-none inline-flex items-center gap-2 text-xs font-semibold">
         <GoogleMark size={15} />
         <span>Sign in</span>
       </span>
 
-      {/* Real Google Identity Services interactive layer (delivers genuine id_token on click) */}
       <div
         ref={buttonHostRef}
         aria-label="Sign in with Google"

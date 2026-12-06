@@ -11,17 +11,9 @@ export function formatShortDate(iso: string | null): string {
 
 export function formatRedirectSummary(permanent: boolean, expiresAt: string | null): string {
   if (permanent || !expiresAt) {
-    return '301 Permanent'
+    return 'Permanent'
   }
-  return `302 Exp ${formatShortDate(expiresAt)}`
-}
-
-export function extractHost(url: string): string {
-  try {
-    return new URL(url).host
-  } catch {
-    return url
-  }
+  return `Exp ${formatShortDate(expiresAt)}`
 }
 
 export function stripProtocol(url: string): string {

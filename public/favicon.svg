@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="4" fill="#09090E" />
+  <rect width="32" height="32" rx="6" fill="#050A18" stroke="#FFD03B" stroke-opacity="0.45" />
   <rect x="0" y="0" width="32" height="2.5" fill="url(#bar)" />
   <circle cx="16" cy="17" r="9.5" fill="url(#sun)" mask="url(#slices)" />
   <defs>
     <linearGradient id="bar" x1="0" y1="0" x2="32" y2="0" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#F0B43C" />
-      <stop offset="52%" stop-color="#E03E6D" />
-      <stop offset="100%" stop-color="#42D6C8" />
+      <stop offset="0%" stop-color="#FFD03B" />
+      <stop offset="52%" stop-color="#38E2FF" />
+      <stop offset="100%" stop-color="#FFD03B" />
     </linearGradient>
     <linearGradient id="sun" x1="16" y1="7.5" x2="16" y2="26.5" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#F6D068" />
-      <stop offset="55%" stop-color="#F0B43C" />
-      <stop offset="100%" stop-color="#E03E6D" />
+      <stop offset="0%" stop-color="#FFF099" />
+      <stop offset="55%" stop-color="#FFD03B" />
+      <stop offset="100%" stop-color="#FF8A1F" />
     </linearGradient>
     <mask id="slices">
       <rect width="32" height="32" fill="white" />

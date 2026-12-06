@@ -4,22 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#07060D" />
+    <meta name="theme-color" content="#050A18" />
     <meta
       name="description"
-      content="Shorten URLs with permanent 301 or expiring 302 redirects, custom aliases, live alias inspection, and cached PNG QR codes."
+      content="Turn long URLs into lightning-fast short links with custom names, instant QR codes, and Google account link management."
     />
-    <script>
-      try {
-        var saved = localStorage.getItem('bolt-theme');
-        var theme = saved === 'light' ? 'light' : 'dark';
-        document.documentElement.dataset.theme = theme;
-        var schemeMeta = document.querySelector('meta[name="color-scheme"]');
-        if (schemeMeta) schemeMeta.content = theme;
-        var colorMeta = document.querySelector('meta[name="theme-color"]');
-        if (colorMeta) colorMeta.content = theme === 'light' ? '#F7F2EA' : '#07060D';
-      } catch (e) {}
-    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

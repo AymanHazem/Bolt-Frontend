@@ -1,27 +1,43 @@
-import { API_BASE_URL } from '../lib/api'
 import type { AuthSession } from '../lib/auth'
-import { extractHost } from '../lib/format'
-import { Badge } from './ui/Badge'
+import type { AliasCheckState } from '../lib/useAliasAvailability'
 import { Card } from './ui/Card'
 
 interface HeroHeaderProps {
   previewAlias: string
-  previewTtlLabel: string
-  previewPermanent: boolean
+  aliasCheckState: AliasCheckState
   session: AuthSession | null
   vaultCount: number
 }
 
+const PREVIEW_BASE_URL = 'https://bolt-shortener.vercel.app/'
+
 export function HeroHeader({
   previewAlias,
-  previewTtlLabel,
-  previewPermanent,
+  aliasCheckState,
   session,
   vaultCount,
 }: HeroHeaderProps) {
-  const apiHost = extractHost(API_BASE_URL)
   const displayAlias = previewAlias.trim() || 'a9x4k2'
   const isCustom = Boolean(previewAlias.trim())
+
+  const statusMeta: { text: string; color: string } =
+    aliasCheckState === 'empty'
+      ? { text: 'random 6', color: 'var(--ink-muted)' }
+      : aliasCheckState === 'checking'
+        ? { text: 'checking...', color: 'var(--solar)' }
+        : aliasCheckState === 'available'
+          ? { text: 'available', color: 'var(--laser)' }
+          : aliasCheckState === 'taken'
+            ? { text: 'unavailable', color: 'var(--rose)' }
+            : aliasCheckState === 'invalid_format'
+              ? { text: 'invalid format', color: 'var(--rose)' }
+              : { text: 'custom alias', color: 'var(--solar)' }
+
+  const aliasColor = !isCustom
+    ? 'var(--laser)'
+    : aliasCheckState === 'taken' || aliasCheckState === 'invalid_format'
+      ? 'var(--rose)'
+      : 'var(--solar)'
 
   return (
     <section
@@ -34,19 +50,20 @@ export function HeroHeader({
           className="text-3xl font-extrabold leading-[1.12] sm:text-5xl"
           style={{ color: 'var(--ink)' }}
         >
-          Compress any URL.{' '}
-          <span style={{ color: 'var(--solar)' }}>Route at cache speed.</span>
+          Turn long links into{' '}
+          <span style={{ color: 'var(--solar)' }}>pure lightning.</span>
         </h1>
         <p
           className="max-w-xl text-base leading-relaxed sm:text-lg"
           style={{ color: 'var(--ink-secondary)' }}
         >
-          Mint permanent 301 or expiring 302 redirects with custom aliases and cached 300x300 PNG
-          QR codes. Sign in with Google to own, search, and deactivate your links across devices.
+          Forge crisp, memorable short links in a flash with custom names and instant QR codes.
+          Sign in with Google to keep every link in your personal vault, ready to find or retire
+          whenever you choose.
         </p>
       </div>
 
-      {/* Live route preview card reflecting real form state, auth ownership & backend specs */}
+      {/* Live route preview card */}
       <div className="lg:col-span-5">
         <Card className="p-4 sm:p-5">
           <div className="space-y-3.5">
@@ -57,30 +74,29 @@ export function HeroHeader({
               >
                 Live route preview
               </span>
-              <Badge tone={previewPermanent ? 'teal' : 'amber'}>{previewTtlLabel}</Badge>
+              <span
+                className="shrink-0 font-mono text-[10px] uppercase tracking-wider"
+                style={{ color: statusMeta.color }}
+              >
+                {statusMeta.text}
+              </span>
             </div>
 
             <div
-              className="flex items-center justify-between gap-2 rounded-[var(--radius-control)] border px-3 py-2.5 font-mono text-xs sm:text-sm"
+              className="flex items-center rounded-[var(--radius-control)] border px-3 py-2.5 font-mono text-xs"
               style={{
                 borderColor: 'var(--wire)',
                 backgroundColor: 'var(--bg-inset)',
               }}
             >
-              <span className="truncate">
-                <span style={{ color: 'var(--ink-muted)' }}>{apiHost}/</span>
+              <span className="min-w-0 truncate" title={`${PREVIEW_BASE_URL}${displayAlias}`}>
+                <span style={{ color: 'var(--ink-muted)' }}>{PREVIEW_BASE_URL}</span>
                 <span
                   className="font-semibold"
-                  style={{ color: isCustom ? 'var(--solar)' : 'var(--laser)' }}
+                  style={{ color: aliasColor }}
                 >
                   {displayAlias}
                 </span>
-              </span>
-              <span
-                className="shrink-0 font-mono text-[10px] uppercase"
-                style={{ color: 'var(--ink-muted)' }}
-              >
-                {isCustom ? 'custom' : 'random 6'}
               </span>
             </div>
 
@@ -88,19 +104,20 @@ export function HeroHeader({
               className="tabular-nums grid grid-cols-3 gap-2 border-t pt-3 font-mono text-[11px]"
               style={{ borderColor: 'var(--wire)' }}
             >
-              <div>
+              <div className="min-w-0">
                 <dt style={{ color: 'var(--ink-muted)' }}>Ownership</dt>
                 <dd
                   className="mt-0.5 truncate font-semibold"
                   style={{ color: session ? 'var(--laser)' : 'var(--ink)' }}
+                  title={session ? (session.name ?? session.email ?? 'Google user') : 'Guest'}
                 >
-                  {session ? 'Google JWT' : 'Anonymous'}
+                  {session ? (session.name ?? session.email ?? 'Google user') : 'Guest'}
                 </dd>
               </div>
               <div>
-                <dt style={{ color: 'var(--ink-muted)' }}>QR PNG</dt>
+                <dt style={{ color: 'var(--ink-muted)' }}>QR code</dt>
                 <dd className="mt-0.5 font-semibold" style={{ color: 'var(--ink)' }}>
-                  300x300
+                  Instant PNG
                 </dd>
               </div>
               <div>

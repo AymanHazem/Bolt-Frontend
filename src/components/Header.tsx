@@ -1,16 +1,8 @@
-import { API_BASE_URL } from '../lib/api'
 import type { AuthSession } from '../lib/auth'
-import { extractHost } from '../lib/format'
-import type { ThemeMode } from '../lib/theme'
 import { GoogleAuthControl } from './GoogleAuthControl'
-import { Badge } from './ui/Badge'
-import { MoonIcon, PauseIcon, PlayIcon, SegmentedSun, SunIcon } from './ui/Icons'
+import { SegmentedSun } from './ui/Icons'
 
 interface HeaderProps {
-  theme: ThemeMode
-  onToggleTheme: () => void
-  motionPaused: boolean
-  onToggleMotion: () => void
   session: AuthSession | null
   onSignedIn: (idToken: string) => void
   onSignOut: () => void
@@ -19,18 +11,12 @@ interface HeaderProps {
 }
 
 export function Header({
-  theme,
-  onToggleTheme,
-  motionPaused,
-  onToggleMotion,
   session,
   onSignedIn,
   onSignOut,
   onAuthError,
   vaultCount,
 }: HeaderProps) {
-  const apiHost = extractHost(API_BASE_URL)
-
   return (
     <header
       className="sticky top-0 z-40 w-full border-b"
@@ -57,7 +43,7 @@ export function Header({
             </span>
           </a>
 
-          <nav aria-label="Workspace sections" className="hidden items-center gap-1 lg:flex">
+          <nav aria-label="Workspace sections" className="hidden items-center gap-1 md:flex">
             <a
               href="#shortener"
               className="rounded-[var(--radius-control)] px-3 py-2 text-xs font-semibold tracking-wide transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--ink)]"
@@ -94,51 +80,12 @@ export function Header({
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <Badge tone="neutral" className="hidden max-w-44 truncate xl:inline-flex">
-            <span title={`Connected Bolt API: ${API_BASE_URL}`} className="truncate">
-              {apiHost}
-            </span>
-          </Badge>
-
           <GoogleAuthControl
-            theme={theme}
             session={session}
             onSignedIn={onSignedIn}
             onSignOut={onSignOut}
             onError={onAuthError}
           />
-
-          <button
-            type="button"
-            onClick={onToggleMotion}
-            aria-pressed={motionPaused}
-            aria-label={motionPaused ? 'Resume horizon background motion' : 'Pause horizon background motion'}
-            title={motionPaused ? 'Resume background motion' : 'Pause background motion'}
-            className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-[var(--radius-control)] border transition-colors hover:border-[var(--wire-strong)] hover:bg-[var(--bg-elevated)]"
-            style={{
-              borderColor: 'var(--wire)',
-              backgroundColor: 'var(--bg-deck)',
-              color: motionPaused ? 'var(--ink-muted)' : 'var(--laser)',
-            }}
-          >
-            {motionPaused ? <PlayIcon size={14} /> : <PauseIcon size={14} />}
-          </button>
-
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            aria-label={theme === 'dark' ? 'Switch to dawn light theme' : 'Switch to midnight synthwave theme'}
-            title={theme === 'dark' ? 'Switch to dawn light theme' : 'Switch to midnight synthwave theme'}
-            className="inline-flex min-h-10 items-center gap-2 rounded-[var(--radius-control)] border px-3 text-xs font-semibold transition-colors hover:border-[var(--wire-strong)] hover:bg-[var(--bg-elevated)]"
-            style={{
-              borderColor: 'var(--wire)',
-              backgroundColor: 'var(--bg-deck)',
-              color: 'var(--ink)',
-            }}
-          >
-            {theme === 'dark' ? <SunIcon size={15} /> : <MoonIcon size={15} />}
-            <span className="hidden sm:inline">{theme === 'dark' ? 'Dawn' : 'Midnight'}</span>
-          </button>
         </div>
       </div>
     </header>

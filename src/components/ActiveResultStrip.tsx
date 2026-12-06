@@ -143,7 +143,7 @@ export function ActiveResultStrip({ result, onOpenQr, onNotify }: ActiveResultSt
               style={{ borderColor: 'var(--wire-strong)' }}
             >
               {qrImageError ? (
-                <div className="flex h-24 w-24 items-center justify-center text-center text-[11px] font-medium text-[#161322]">
+                <div className="flex h-24 w-24 items-center justify-center text-center text-[11px] font-medium text-[#050A18]">
                   QR unavailable
                 </div>
               ) : (
@@ -160,10 +160,13 @@ export function ActiveResultStrip({ result, onOpenQr, onNotify }: ActiveResultSt
 
             <div className="space-y-2">
               <p className="text-sm font-semibold" style={{ color: 'var(--ink)' }}>
-                PNG QR code for <span className="font-mono" style={{ color: 'var(--solar)' }}>/{result.alias}</span>
+                PNG QR code for{' '}
+                <span className="font-mono" style={{ color: 'var(--solar)' }}>
+                  /{result.alias}
+                </span>
               </p>
               <p className="max-w-md text-xs leading-relaxed" style={{ color: 'var(--ink-secondary)' }}>
-                Rendered at 300x300 PNG by the backend and cached in Redis for repeat requests.
+                Ready to scan or save as a sharp PNG image cached on the server.
               </p>
               <div className="flex flex-wrap items-center gap-2 pt-0.5">
                 <Button

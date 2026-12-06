@@ -280,9 +280,9 @@ export function RecentLinksSection({
                 backgroundColor: 'var(--bg-inset)',
               }}
             >
-              <div className="bolt-field flex h-10 flex-1 items-center px-3">
+              <div className="bolt-field flex h-10 flex-1 items-center pl-3 pr-1">
                 <label htmlFor={searchInputId} className="visually-hidden">
-                  Search your owned links by alias or destination URL
+                  Search your owned links by partial alias or destination URL
                 </label>
                 <SearchIcon
                   size={14}
@@ -294,9 +294,24 @@ export function RecentLinksSection({
                   type="search"
                   value={ownedSearchInput}
                   onChange={(event) => setOwnedSearchInput(event.target.value)}
-                  placeholder="Search your links by alias or URL..."
-                  className="bolt-input-raw h-10 w-full bg-transparent font-mono text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none"
+                  placeholder="Search by partial alias or URL..."
+                  className="bolt-input-raw h-10 w-full min-w-0 bg-transparent pr-2 font-mono text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none"
                 />
+                {ownedSearchInput.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOwnedSearchInput('')
+                      setDebouncedQuery('')
+                      setPageIndex(0)
+                    }}
+                    aria-label="Clear owned links search"
+                    className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[calc(var(--radius-control)-2px)] transition-colors hover:text-[var(--solar)]"
+                    style={{ color: 'var(--ink-muted)' }}
+                  >
+                    <CloseIcon size={14} />
+                  </button>
+                )}
               </div>
 
               <Button
@@ -346,7 +361,11 @@ export function RecentLinksSection({
                     <Button
                       variant="secondary"
                       size="sm"
-                      onClick={() => setOwnedSearchInput('')}
+                      onClick={() => {
+                        setOwnedSearchInput('')
+                        setDebouncedQuery('')
+                        setPageIndex(0)
+                      }}
                     >
                       Clear search
                     </Button>
@@ -543,35 +562,40 @@ export function RecentLinksSection({
               </div>
             )}
 
-            {(localLinks.length > 3 || (localLinks.length > 0 && activeTab === 'local')) && (
+            {localLinks.length > 0 && (
               <div
                 className="flex flex-wrap items-center justify-between gap-2.5 border-b px-5 py-3"
                 style={{ borderColor: 'var(--wire)' }}
               >
-                {localLinks.length > 3 ? (
-                  <div className="bolt-field flex h-9 flex-1 items-center px-3 sm:max-w-xs">
-                    <label htmlFor={localFilterId} className="visually-hidden">
-                      Filter browser-saved links
-                    </label>
-                    <SearchIcon
-                      size={14}
-                      className="mr-2 shrink-0"
+                <div className="bolt-field flex h-9 flex-1 items-center pl-3 pr-1 sm:max-w-xs">
+                  <label htmlFor={localFilterId} className="visually-hidden">
+                    Search browser-saved links by partial alias or URL
+                  </label>
+                  <SearchIcon
+                    size={14}
+                    className="mr-2 shrink-0"
+                    style={{ color: 'var(--ink-muted)' }}
+                  />
+                  <input
+                    id={localFilterId}
+                    type="search"
+                    value={localFilter}
+                    onChange={(event) => setLocalFilter(event.target.value)}
+                    placeholder="Search local aliases or URLs..."
+                    className="bolt-input-raw h-9 w-full min-w-0 bg-transparent pr-2 font-mono text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none"
+                  />
+                  {localFilter.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setLocalFilter('')}
+                      aria-label="Clear local search"
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[calc(var(--radius-control)-2px)] transition-colors hover:text-[var(--solar)]"
                       style={{ color: 'var(--ink-muted)' }}
-                    />
-                    <input
-                      id={localFilterId}
-                      type="search"
-                      value={localFilter}
-                      onChange={(event) => setLocalFilter(event.target.value)}
-                      placeholder="Filter local links"
-                      className="bolt-input-raw h-9 w-full bg-transparent text-xs text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none"
-                    />
-                  </div>
-                ) : (
-                  <span className="font-mono text-xs" style={{ color: 'var(--ink-muted)' }}>
-                    Browser storage ({localLinks.length})
-                  </span>
-                )}
+                    >
+                      <CloseIcon size={13} />
+                    </button>
+                  )}
+                </div>
 
                 <Button
                   variant="ghost"

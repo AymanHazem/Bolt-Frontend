@@ -1,74 +1,61 @@
-import { useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import {
   ALIAS_REGEX,
   BoltApiError,
-  RESERVED_ALIASES,
   shortenUrl,
   type ShortenResponse,
 } from '../lib/api'
 import type { AuthSession } from '../lib/auth'
 import { useAccessibleValidation } from '../lib/formValidation'
+import { useAliasAvailability, type AliasCheckState } from '../lib/useAliasAvailability'
 import { ActiveResultStrip } from './ActiveResultStrip'
 import { Badge } from './ui/Badge'
 import { Button } from './ui/Button'
 import { Card } from './ui/Card'
-import { AlertIcon, LinkIcon } from './ui/Icons'
+import { AlertIcon, CheckIcon, LinkIcon, SpinnerIcon } from './ui/Icons'
 import { Input } from './ui/Input'
-
-export interface DraftPreview {
-  alias: string
-  ttlLabel: string
-  permanent: boolean
-}
 
 interface ShortenDeckProps {
   urlInputRef: React.RefObject<HTMLInputElement | null>
   latestResult: ShortenResponse | null
   session: AuthSession | null
   getValidToken: () => string | null
+  availabilityRefreshTick: number
   onAuthInvalid: (reason: string) => void
-  onDraftChange: (draft: DraftPreview) => void
+  onAliasPreviewChange: (alias: string) => void
+  onAvailabilityChange: (state: AliasCheckState) => void
   onCreated: (result: ShortenResponse, owned: boolean) => void
   onOpenQr: (link: ShortenResponse) => void
   onNotify: (message: string, tone: 'success' | 'error' | 'info') => void
 }
 
 const TTL_OPTIONS = [
-  { id: 'permanent', label: 'Permanent (301)', value: '' },
+  { id: 'permanent', label: 'Permanent', value: '' },
   { id: '1d', label: '1D', value: '1' },
   { id: '7d', label: '7D', value: '7' },
   { id: '30d', label: '30D', value: '30' },
   { id: 'custom', label: 'Custom', value: 'custom' },
 ] as const
 
-function buildTtlLabel(ttlChoice: string, customDays: string): { label: string; permanent: boolean } {
-  if (ttlChoice === '') {
-    return { label: '301 Permanent', permanent: true }
-  }
-  if (ttlChoice === 'custom') {
-    const parsed = Number.parseInt(customDays, 10)
-    const days = Number.isInteger(parsed) && parsed >= 1 && parsed <= 365 ? parsed : '?'
-    return { label: `302 · ${days}d TTL`, permanent: false }
-  }
-  return { label: `302 · ${ttlChoice}d TTL`, permanent: false }
-}
-
 export function ShortenDeck({
   urlInputRef,
   latestResult,
   session,
   getValidToken,
+  availabilityRefreshTick,
   onAuthInvalid,
-  onDraftChange,
+  onAliasPreviewChange,
+  onAvailabilityChange,
   onCreated,
   onOpenQr,
   onNotify,
 }: ShortenDeckProps) {
   const formRef = useRef<HTMLFormElement>(null)
+  const aliasInputRef = useRef<HTMLInputElement>(null)
   const urlId = useId()
   const urlErrorId = useId()
   const aliasId = useId()
-  const aliasErrorId = useId()
+  const aliasLiveId = useId()
   const customDaysId = useId()
   const customDaysErrorId = useId()
   const includeQrId = useId()
@@ -84,42 +71,93 @@ export function ShortenDeck({
 
   useAccessibleValidation(formRef)
 
-  const syncDraft = (nextAlias: string, nextTtl: string, nextDays: string) => {
-    const ttl = buildTtlLabel(nextTtl, nextDays)
-    onDraftChange({
-      alias: nextAlias,
-      ttlLabel: ttl.label,
-      permanent: ttl.permanent,
-    })
-  }
-
   const trimmedAlias = customAlias.trim()
-  const aliasStatus: { label: string; tone: 'neutral' | 'teal' | 'rose' } = !trimmedAlias
-    ? { label: 'Auto 6-char alias', tone: 'neutral' }
-    : RESERVED_ALIASES.has(trimmedAlias.toLowerCase())
-      ? { label: 'Reserved name', tone: 'rose' }
-      : ALIAS_REGEX.test(trimmedAlias)
-        ? { label: 'Alias format valid', tone: 'teal' }
-        : { label: '3-30 chars [a-zA-Z0-9_-]', tone: 'rose' }
+  const aliasCheck = useAliasAvailability(customAlias, availabilityRefreshTick)
 
-  const handleAliasChange = (value: string, input: HTMLInputElement) => {
-    setCustomAlias(value)
-    setApiError(null)
-    syncDraft(value, ttlChoice, customDays)
+  useEffect(() => {
+    onAvailabilityChange(aliasCheck)
+    const input = aliasInputRef.current
+    if (!input) return
 
-    const trimmed = value.trim()
-    if (trimmed && RESERVED_ALIASES.has(trimmed.toLowerCase())) {
-      input.setCustomValidity(`"${trimmed}" is a reserved route alias. Choose another name.`)
-    } else if (trimmed && !ALIAS_REGEX.test(trimmed)) {
+    if (aliasCheck === 'invalid_format') {
       input.setCustomValidity('Use 3 to 30 characters: letters, numbers, hyphens, or underscores.')
+      input.setAttribute('aria-invalid', 'true')
+    } else if (aliasCheck === 'taken') {
+      input.setCustomValidity(`Alias "/${trimmedAlias}" is unavailable. Choose another name.`)
+      input.setAttribute('aria-invalid', 'true')
     } else {
       input.setCustomValidity('')
+      input.setAttribute('aria-invalid', 'false')
+    }
+  }, [aliasCheck, trimmedAlias, onAvailabilityChange])
+
+  const aliasStatus: { label: string; tone: 'neutral' | 'teal' | 'rose' } =
+    aliasCheck === 'empty'
+      ? { label: 'Auto 6-char alias', tone: 'neutral' }
+      : aliasCheck === 'checking'
+        ? { label: 'Checking availability...', tone: 'neutral' }
+        : aliasCheck === 'available'
+          ? { label: 'Alias available', tone: 'teal' }
+          : aliasCheck === 'taken'
+            ? { label: 'Alias unavailable', tone: 'rose' }
+            : aliasCheck === 'invalid_format'
+              ? { label: '3-30 chars [a-zA-Z0-9_-]', tone: 'rose' }
+              : { label: 'Alias format valid', tone: 'neutral' }
+
+  const aliasSuffix =
+    aliasCheck === 'checking' ? (
+      <SpinnerIcon size={14} style={{ color: 'var(--ink-muted)' }} />
+    ) : aliasCheck === 'available' ? (
+      <CheckIcon size={15} style={{ color: 'var(--laser)' }} />
+    ) : aliasCheck === 'taken' ? (
+      <AlertIcon size={15} style={{ color: 'var(--rose)' }} />
+    ) : undefined
+
+  const aliasStatusBorder: 'default' | 'valid' | 'invalid' =
+    aliasCheck === 'available'
+      ? 'valid'
+      : aliasCheck === 'taken' || aliasCheck === 'invalid_format'
+        ? 'invalid'
+        : 'default'
+
+  const aliasLiveStatus: { id: string; text: string; tone: 'teal' | 'rose' | 'muted' } | null =
+    aliasCheck === 'checking'
+      ? { id: aliasLiveId, text: `Checking /${trimmedAlias}...`, tone: 'muted' }
+      : aliasCheck === 'available'
+        ? { id: aliasLiveId, text: `/${trimmedAlias} is available`, tone: 'teal' }
+        : aliasCheck === 'taken'
+          ? { id: aliasLiveId, text: `/${trimmedAlias} is unavailable`, tone: 'rose' }
+          : aliasCheck === 'invalid_format'
+            ? {
+                id: aliasLiveId,
+                text: 'Use 3 to 30 letters, numbers, hyphens, or underscores',
+                tone: 'rose',
+              }
+            : null
+
+  const handleAliasChange = (value: string, input?: HTMLInputElement | null) => {
+    setCustomAlias(value)
+    setApiError(null)
+    onAliasPreviewChange(value)
+
+    const target = input ?? aliasInputRef.current
+    if (!target) return
+    const trimmed = value.trim()
+    if (trimmed && !ALIAS_REGEX.test(trimmed)) {
+      target.setCustomValidity('Use 3 to 30 characters: letters, numbers, hyphens, or underscores.')
+    } else {
+      target.setCustomValidity('')
     }
   }
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     setApiError(null)
+
+    if (aliasCheck === 'taken' || aliasCheck === 'invalid_format') {
+      aliasInputRef.current?.focus()
+      return
+    }
 
     const form = formRef.current
     if (form && !form.checkValidity()) {
@@ -158,21 +196,23 @@ export function ShortenDeck({
       setOriginalUrl('')
       setCustomAlias('')
       setTtlChoice('')
-      syncDraft('', '', customDays)
+      onAliasPreviewChange('')
       form?.reset()
       onNotify(
-        token ? `Created /${created.alias} under your account` : `Created anonymous /${created.alias}`,
+        token ? `Created /${created.alias} under your account` : `Created /${created.alias}`,
         'success',
       )
     } catch (err) {
       if (err instanceof BoltApiError) {
         if (err.status === 401) {
           onAuthInvalid('Your Google token was rejected or expired. Sign in again, or retry as guest.')
-          setApiError('Google token rejected by server (401). Session cleared; submit again for an anonymous link or sign in again.')
+          setApiError('Google token rejected by server (401). Session cleared; submit again as guest or sign in again.')
         } else if (err.code === 'CONFLICT') {
-          setApiError(`${err.message} Pick another custom alias or leave it blank for a random one.`)
-        } else if (err.code === 'RESERVED_ALIAS') {
-          setApiError(`${err.message} Choose an alias outside Bolt's reserved paths.`)
+          setApiError(
+            trimmedAlias
+              ? `Alias "/${trimmedAlias}" is unavailable. Pick another custom alias or leave it blank for a random one.`
+              : `${err.message} Pick another custom alias or leave it blank for a random one.`,
+          )
         } else {
           setApiError(err.message)
         }
@@ -183,10 +223,6 @@ export function ShortenDeck({
       setSubmitting(false)
     }
   }
-
-  const ownerBadgeLabel = session
-    ? `Owner: ${session.email ?? session.name ?? 'Google user'}`
-    : 'Anonymous link (undeletable)'
 
   return (
     <Card as="section" id="shortener" aria-label="Create a short link" sunsetBar className="enter-2">
@@ -208,7 +244,11 @@ export function ShortenDeck({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone={session ? 'teal' : 'neutral'}>{ownerBadgeLabel}</Badge>
+          {session && (
+            <Badge tone="teal">
+              Owner: {session.name ?? session.email ?? 'Google user'}
+            </Badge>
+          )}
           <Badge tone={aliasStatus.tone}>{aliasStatus.label}</Badge>
         </div>
       </div>
@@ -248,6 +288,7 @@ export function ShortenDeck({
           <div className="lg:col-span-4">
             <Input
               id={aliasId}
+              ref={aliasInputRef}
               name="customAlias"
               type="text"
               minLength={3}
@@ -256,12 +297,19 @@ export function ShortenDeck({
               autoComplete="off"
               mono
               prefix="/"
+              suffix={aliasSuffix}
+              statusBorder={aliasStatusBorder}
+              liveStatus={aliasLiveStatus}
               label="Custom alias (optional)"
               placeholder="launch-26"
               value={customAlias}
+              clearable
+              clearLabel="Clear custom alias"
+              onClear={() => {
+                handleAliasChange('')
+                aliasInputRef.current?.focus()
+              }}
               onChange={(event) => handleAliasChange(event.target.value, event.target)}
-              errorId={aliasErrorId}
-              errorText="3 to 30 letters, numbers, hyphens, or underscores; reserved names excluded."
             />
           </div>
 
@@ -289,10 +337,10 @@ export function ShortenDeck({
           className="flex flex-col gap-4 border-t pt-4 md:flex-row md:items-center md:justify-between"
           style={{ borderColor: 'var(--wire)' }}
         >
-          {/* Hardware rocker switch for ?includeQr=true|false */}
+          {/* Hardware rocker switch only (native checkbox permanently hidden via .sr-control) */}
           <label
             htmlFor={includeQrId}
-            className="inline-flex min-h-10 items-center gap-3 text-sm select-none"
+            className="relative inline-flex min-h-10 items-center gap-3 text-sm select-none"
             style={{ color: 'var(--ink-secondary)' }}
           >
             <input
@@ -300,7 +348,7 @@ export function ShortenDeck({
               type="checkbox"
               checked={includeQr}
               onChange={(event) => setIncludeQr(event.target.checked)}
-              className="visually-hidden"
+              className="sr-control"
             />
             <span className="rocker-switch" aria-hidden="true">
               <span className="rocker-switch-thumb" />
@@ -330,9 +378,8 @@ export function ShortenDeck({
                       onChange={() => {
                         setTtlChoice(option.value)
                         setApiError(null)
-                        syncDraft(customAlias, option.value, customDays)
                       }}
-                      className="visually-hidden"
+                      className="sr-control"
                     />
                     <span>{option.label}</span>
                   </label>
@@ -356,7 +403,6 @@ export function ShortenDeck({
                     onChange={(event) => {
                       setCustomDays(event.target.value)
                       setApiError(null)
-                      syncDraft(customAlias, ttlChoice, event.target.value)
                     }}
                     data-error={customDaysErrorId}
                     className="bolt-input-raw tabular-nums h-10 w-full bg-transparent px-2.5 font-mono text-xs text-[var(--ink)] focus:outline-none"
