@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { AuthSession } from '../lib/auth'
 import type { AliasCheckState } from '../lib/useAliasAvailability'
 import { Card } from './ui/Card'
@@ -7,6 +8,7 @@ interface HeroHeaderProps {
   aliasCheckState: AliasCheckState
   session: AuthSession | null
   vaultCount: number
+  children?: ReactNode
 }
 
 const PREVIEW_BASE_URL = 'https://bolt-shortener.vercel.app/'
@@ -16,6 +18,7 @@ export function HeroHeader({
   aliasCheckState,
   session,
   vaultCount,
+  children,
 }: HeroHeaderProps) {
   const displayAlias = previewAlias.trim() || 'a9x4k2'
   const isCustom = Boolean(previewAlias.trim())
@@ -42,9 +45,9 @@ export function HeroHeader({
   return (
     <section
       aria-labelledby="hero-heading"
-      className="enter-1 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end"
+      className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end lg:gap-x-6 lg:gap-y-12"
     >
-      <div className="space-y-4 lg:col-span-7">
+      <div className="enter-1 order-1 space-y-4 lg:col-span-7">
         <h1
           id="hero-heading"
           className="text-3xl font-extrabold leading-[1.12] sm:text-5xl"
@@ -63,8 +66,10 @@ export function HeroHeader({
         </p>
       </div>
 
-      {/* Live route preview card */}
-      <div className="lg:col-span-5">
+      {children && <div className="order-2 lg:order-3 lg:col-span-12">{children}</div>}
+
+      {/* Live route preview card: below form on mobile, beside hero headline on desktop */}
+      <div className="enter-1 order-3 lg:order-2 lg:col-span-5">
         <Card className="p-4 sm:p-5">
           <div className="space-y-3.5">
             <div className="flex items-center justify-between gap-2">

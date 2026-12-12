@@ -163,21 +163,21 @@ export default function App() {
           aliasCheckState={aliasCheckState}
           session={session}
           vaultCount={vaultCount}
-        />
-
-        <ShortenDeck
-          urlInputRef={urlInputRef}
-          latestResult={latestResult}
-          session={session}
-          getValidToken={getValidToken}
-          availabilityRefreshTick={availabilityTick}
-          onAuthInvalid={handleAuthInvalid}
-          onAliasPreviewChange={setPreviewAlias}
-          onAvailabilityChange={setAliasCheckState}
-          onCreated={handleCreated}
-          onOpenQr={setQrTarget}
-          onNotify={pushToast}
-        />
+        >
+          <ShortenDeck
+            urlInputRef={urlInputRef}
+            latestResult={latestResult}
+            session={session}
+            getValidToken={getValidToken}
+            availabilityRefreshTick={availabilityTick}
+            onAuthInvalid={handleAuthInvalid}
+            onAliasPreviewChange={setPreviewAlias}
+            onAvailabilityChange={setAliasCheckState}
+            onCreated={handleCreated}
+            onOpenQr={setQrTarget}
+            onNotify={pushToast}
+          />
+        </HeroHeader>
 
         {/* Asymmetric 12-column operational split: Inspector (5) + Link Vault (7) */}
         <div className="enter-3 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
