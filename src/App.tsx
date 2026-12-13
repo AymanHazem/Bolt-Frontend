@@ -7,6 +7,7 @@ import { QrModal } from './components/QrModal'
 import { RecentLinksSection } from './components/RecentLinksSection'
 import { ShortenDeck } from './components/ShortenDeck'
 import { SynthHorizon } from './components/SynthHorizon'
+import { GitHubIcon, LinkedInIcon } from './components/ui/Icons'
 import { ToastRegion } from './components/ui/Toast'
 import { BoltApiError, deleteUrl, type ShortenResponse } from './lib/api'
 import { useGoogleAuth } from './lib/auth'
@@ -226,20 +227,57 @@ export default function App() {
           backgroundColor: 'var(--bg-night)',
         }}
       >
-        <div className="mx-auto flex max-w-[1140px] items-center justify-between gap-3 px-4 py-5 font-mono text-xs sm:px-6">
-          <span
-            className="font-extrabold tracking-tight uppercase"
-            style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
-          >
-            BOLT
-          </span>
-          <a
-            href="#top"
-            className="transition-colors hover:text-[var(--solar)]"
-            style={{ color: 'var(--ink-secondary)' }}
-          >
-            Back to top
-          </a>
+        <div className="mx-auto flex max-w-[1140px] flex-col gap-3 px-4 py-5 font-mono text-xs sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="flex items-center gap-3">
+            <span
+              className="font-extrabold tracking-tight uppercase"
+              style={{ fontFamily: 'var(--font-display)', color: 'var(--ink)' }}
+            >
+              BOLT
+            </span>
+            <span aria-hidden="true" style={{ color: 'var(--wire-strong)' }}>
+              |
+            </span>
+            <span style={{ color: 'var(--ink-muted)' }}>Built by Ayman Hazem</span>
+          </div>
+
+          <nav aria-label="Footer links" className="flex flex-wrap items-center gap-2">
+            <a
+              href="https://github.com/AymanHazem"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-[var(--radius-control)] border px-3 transition-colors hover:border-[var(--solar-border)] hover:text-[var(--solar)]"
+              style={{
+                borderColor: 'var(--wire)',
+                backgroundColor: 'var(--bg-deck)',
+                color: 'var(--ink-secondary)',
+              }}
+            >
+              <GitHubIcon size={14} />
+              <span>GitHub</span>
+            </a>
+            <a
+              href="https://www.linkedin.com/in/ayman-hazem/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-[var(--radius-control)] border px-3 transition-colors hover:border-[var(--laser-border)] hover:text-[var(--laser)]"
+              style={{
+                borderColor: 'var(--wire)',
+                backgroundColor: 'var(--bg-deck)',
+                color: 'var(--ink-secondary)',
+              }}
+            >
+              <LinkedInIcon size={14} />
+              <span>LinkedIn</span>
+            </a>
+            <a
+              href="#top"
+              className="inline-flex min-h-9 items-center px-2 transition-colors hover:text-[var(--solar)]"
+              style={{ color: 'var(--ink-secondary)' }}
+            >
+              Back to top
+            </a>
+          </nav>
         </div>
       </footer>
 
